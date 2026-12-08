@@ -8,7 +8,8 @@
         { item_name: 'Turnkey Audio-Visual Rig & Staging', quantity: 1, unit_price: 250000 },
         { item_name: 'Thematic Stage Backdrop & Floral Setup', quantity: 1, unit_price: 350000 }
     ],
-    taxRate: 18,
+    taxRate: {{ \App\Support\CountryProfile::taxRate() }},
+    currencySymbol: @js(\App\Support\CountryProfile::currencySymbol()),
     addItem() {
         this.items.push({ item_name: '', quantity: 1, unit_price: 0 });
     },
@@ -95,7 +96,7 @@
                                 <input type="number" :name="'items[' + index + '][quantity]'" x-model="item.quantity" min="1" required placeholder="Qty" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-rose-500">
                             </div>
                             <div class="col-span-3">
-                                <input type="number" step="0.01" :name="'items[' + index + '][unit_price]'" x-model="item.unit_price" min="0" required placeholder="Rate (₹)" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-rose-500">
+                                <input type="number" step="0.01" :name="'items[' + index + '][unit_price]'" x-model="item.unit_price" min="0" required placeholder="Rate ({{ \App\Support\CountryProfile::currencySymbol() }})" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-rose-500">
                             </div>
                             <div class="col-span-1 text-center">
                                 <button type="button" @click="removeItem(index)" class="text-rose-500 hover:text-rose-700 p-1">
@@ -111,19 +112,19 @@
             <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 max-w-sm ml-auto space-y-2">
                 <div class="flex justify-between">
                     <span class="text-slate-500">Subtotal:</span>
-                    <span class="font-bold text-slate-800" x-text="'₹' + subtotal().toLocaleString()"></span>
+                    <span class="font-bold text-slate-800" x-text="currencySymbol + subtotal().toLocaleString()"></span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-slate-500">GST Rate (%):</span>
-                    <input type="number" name="tax_rate" x-model="taxRate" class="w-16 text-right bg-white border border-slate-200 rounded px-2 py-0.5 font-bold">
+                    <span class="text-slate-500">{{ \App\Support\CountryProfile::taxLabel() }} Rate (%):</span>
+                    <input type="number" step="0.01" name="tax_rate" x-model="taxRate" class="w-16 text-right bg-white border border-slate-200 rounded px-2 py-0.5 font-bold">
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-500">GST Tax:</span>
-                    <span class="font-bold text-slate-800" x-text="'₹' + taxAmount().toLocaleString()"></span>
+                    <span class="text-slate-500">{{ \App\Support\CountryProfile::taxLabel() }} Tax:</span>
+                    <span class="font-bold text-slate-800" x-text="currencySymbol + taxAmount().toLocaleString()"></span>
                 </div>
                 <div class="pt-2 border-t border-slate-200 flex justify-between text-sm">
                     <span class="font-extrabold text-slate-900">Grand Total:</span>
-                    <span class="font-black text-rose-600" x-text="'₹' + grandTotal().toLocaleString()"></span>
+                    <span class="font-black text-rose-600" x-text="currencySymbol + grandTotal().toLocaleString()"></span>
                 </div>
             </div>
 

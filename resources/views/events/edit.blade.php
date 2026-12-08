@@ -92,7 +92,7 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Agreed Contract Value (₹)</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Agreed Contract Value ({{ \App\Support\CountryProfile::currencySymbol() }})</label>
                     <input type="number" step="0.01" name="contract_value" value="{{ old('contract_value', $event->contract_value) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                 </div>
 

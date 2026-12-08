@@ -7,7 +7,8 @@
     items: [
         { description: 'Staging & Production Advance Milestone', quantity: 1, unit_price: 500000 }
     ],
-    taxRate: 18,
+    taxRate: {{ \App\Support\CountryProfile::taxRate() }},
+    currencySymbol: @js(\App\Support\CountryProfile::currencySymbol()),
     addItem() {
         this.items.push({ description: '', quantity: 1, unit_price: 0 });
     },
@@ -109,25 +110,25 @@
             <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 max-w-sm ml-auto space-y-2">
                 <div class="flex justify-between">
                     <span class="text-slate-500">Subtotal:</span>
-                    <span class="font-bold text-slate-800" x-text="'₹' + subtotal().toLocaleString()"></span>
+                    <span class="font-bold text-slate-800" x-text="currencySymbol + subtotal().toLocaleString()"></span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-slate-500">GST Rate (%):</span>
-                    <input type="number" name="tax_rate" x-model="taxRate" class="w-16 text-right bg-white border border-slate-200 rounded px-2 py-0.5 font-bold">
+                    <span class="text-slate-500">{{ \App\Support\CountryProfile::taxLabel() }} Rate (%):</span>
+                    <input type="number" step="0.01" name="tax_rate" x-model="taxRate" class="w-16 text-right bg-white border border-slate-200 rounded px-2 py-0.5 font-bold">
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-500">GST Amount:</span>
-                    <span class="font-bold text-slate-800" x-text="'₹' + taxAmount().toLocaleString()"></span>
+                    <span class="text-slate-500">{{ \App\Support\CountryProfile::taxLabel() }} Amount:</span>
+                    <span class="font-bold text-slate-800" x-text="currencySymbol + taxAmount().toLocaleString()"></span>
                 </div>
                 <div class="pt-2 border-t border-slate-200 flex justify-between text-sm">
                     <span class="font-extrabold text-slate-900">Total Due:</span>
-                    <span class="font-black text-rose-600" x-text="'₹' + grandTotal().toLocaleString()"></span>
+                    <span class="font-black text-rose-600" x-text="currencySymbol + grandTotal().toLocaleString()"></span>
                 </div>
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1">Payment Instructions & Bank Coordinates</label>
-                <textarea name="notes" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-rose-500">RTGS: HDFC Bank, BKC Branch, A/C: 50200012345678, IFSC: HDFC0000060</textarea>
+                <label class="block font-semibold text-slate-700 mb-1">Payment Instructions</label>
+                <textarea name="notes" rows="2" placeholder="Enter wire transfer details or payment instructions..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-rose-500"></textarea>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-2">

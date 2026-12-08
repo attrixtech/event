@@ -23,9 +23,14 @@
         <div class="flex justify-between items-start border-b border-slate-200 pb-6 mb-6">
             <div>
                 <span class="text-[10px] font-bold tracking-widest uppercase bg-slate-900 text-white px-2 py-0.5 rounded">TAX INVOICE</span>
-                <h1 class="text-2xl font-black text-slate-900 mt-2">thrumble.event</h1>
-                <p class="text-xs text-slate-500 mt-1">Floor 12, Crescenzo Tower, Bandra Kurla Complex, Mumbai 400051</p>
-                <p class="text-xs text-slate-500">GSTIN: 27AAACG1234F1Z5 | PAN: AAACG1234F</p>
+                <h1 class="text-2xl font-black text-slate-900 mt-2">{{ config('branding.name') }}</h1>
+                <p class="text-xs text-slate-500 mt-1">{{ \App\Support\CountryProfile::fullAddress() }}</p>
+                <p class="text-xs text-slate-500">
+                    @if (\App\Support\CountryProfile::taxId())
+                        {{ \App\Support\CountryProfile::taxIdLabel() }}: {{ \App\Support\CountryProfile::taxId() }} |
+                    @endif
+                    Email: {{ \App\Support\CountryProfile::brandEmail('billing') }} | Phone: {{ \App\Support\CountryProfile::phone() }}
+                </p>
             </div>
             <div class="text-right">
                 <span class="text-xl font-bold text-slate-900 font-mono">{{ $invoice->invoice_number }}</span>
@@ -40,7 +45,7 @@
                 <h3 class="font-bold text-sm text-slate-900">{{ $invoice->client->name }}</h3>
                 <p class="text-slate-600">{{ $invoice->client->company_name ?? '' }}</p>
                 <p class="text-slate-600">{{ $invoice->client->address ?? '' }}</p>
-                <p class="text-slate-600">GSTIN: {{ $invoice->client->tax_number ?? 'URP' }}</p>
+                <p class="text-slate-600">{{ \App\Support\CountryProfile::taxIdLabel() }}: {{ $invoice->client->tax_number ?? 'Unregistered' }}</p>
             </div>
             @if ($invoice->event)
                 <div class="text-right">
@@ -56,8 +61,8 @@
                 <tr>
                     <th class="py-2 px-3">Description</th>
                     <th class="py-2 px-3 text-center">Qty</th>
-                    <th class="py-2 px-3 text-right">Unit Rate (₹)</th>
-                    <th class="py-2 px-3 text-right">Taxable Amount (₹)</th>
+                    <th class="py-2 px-3 text-right">Unit Rate ({{ \App\Support\CountryProfile::currencySymbol() }})</th>
+                    <th class="py-2 px-3 text-right">Taxable Amount ({{ \App\Support\CountryProfile::currencySymbol() }})</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -76,42 +81,57 @@
             <div class="w-64 space-y-1.5">
                 <div class="flex justify-between text-slate-600">
                     <span>Taxable Subtotal:</span>
-                    <span class="font-bold">₹{{ number_format($invoice->subtotal, 2) }}</span>
+                    <span class="font-bold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->subtotal, 2) }}</span>
                 </div>
-                <div class="flex justify-between text-slate-600">
-                    <span>CGST ({{ $invoice->tax_rate / 2 }}%):</span>
-                    <span>₹{{ number_format($invoice->tax_amount / 2, 2) }}</span>
-                </div>
-                <div class="flex justify-between text-slate-600">
-                    <span>SGST ({{ $invoice->tax_rate / 2 }}%):</span>
-                    <span>₹{{ number_format($invoice->tax_amount / 2, 2) }}</span>
-                </div>
+                @if (\App\Support\CountryProfile::code() === 'IN')
+                    <div class="flex justify-between text-slate-600">
+                        <span>CGST ({{ $invoice->tax_rate / 2 }}%):</span>
+                        <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->tax_amount / 2, 2) }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>SGST ({{ $invoice->tax_rate / 2 }}%):</span>
+                        <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->tax_amount / 2, 2) }}</span>
+                    </div>
+                @else
+                    <div class="flex justify-between text-slate-600">
+                        <span>{{ \App\Support\CountryProfile::taxLabel() }} ({{ $invoice->tax_rate }}%):</span>
+                        <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->tax_amount, 2) }}</span>
+                    </div>
+                @endif
                 <div class="pt-2 border-t border-slate-300 flex justify-between font-black text-sm text-slate-900">
                     <span>Invoice Total:</span>
-                    <span>₹{{ number_format($invoice->grand_total, 2) }}</span>
+                    <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->grand_total, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-emerald-600 font-bold">
                     <span>Amount Paid:</span>
-                    <span>-₹{{ number_format($invoice->paid_amount, 2) }}</span>
+                    <span>-{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->paid_amount, 2) }}</span>
                 </div>
                 <div class="flex justify-between font-black text-base text-rose-600 pt-1 border-t border-slate-200">
                     <span>Balance Due:</span>
-                    <span>₹{{ number_format($invoice->balance_due, 2) }}</span>
+                    <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($invoice->balance_due, 2) }}</span>
                 </div>
             </div>
         </div>
 
         <div class="p-4 bg-slate-50 rounded-lg text-slate-600 text-xs border border-slate-200 mb-6">
-            <strong>Bank Coordinates for RTGS / NEFT:</strong><br>
-            Bank Name: HDFC Bank Ltd | Branch: Bandra Kurla Complex, Mumbai<br>
-            Account Name: thrumble.event<br>
-            Account No: 50200012345678 | IFSC: HDFC0000060
+            <strong>Payment Instructions:</strong><br>
+            Account Name: {{ config('branding.name') }}<br>
+            Billing Contact: {{ \App\Support\CountryProfile::brandEmail('billing') }} | {{ \App\Support\CountryProfile::phone() }}
+            @if ($invoice->notes)
+                <br>Notes: {{ $invoice->notes }}
+            @endif
         </div>
 
         <div class="pt-8 border-t border-slate-200 grid grid-cols-2 text-xs text-slate-500">
-            <div>Authorized Signatory<br>thrumble.event</div>
+            <div>Authorized Signatory<br>{{ config('branding.name') }}</div>
             <div class="text-right">Thank you for your business!</div>
         </div>
+
+        @if (config('branding.powered_by'))
+            <div class="mt-4 pt-3 border-t border-slate-100 text-center text-[10px] text-slate-400">
+                {{ config('branding.powered_by') }}
+            </div>
+        @endif
     </div>
 
 </body>

@@ -28,8 +28,8 @@
                         <p class="text-xs text-slate-500">Event: <strong>{{ $va->event->title ?? 'N/A' }}</strong></p>
                     </div>
                     <div class="text-right">
-                        <span class="font-black text-sm text-slate-900 block">₹{{ number_format($va->contract_amount) }}</span>
-                        <span class="text-xs text-emerald-600 font-semibold">₹{{ number_format($va->paid_amount) }} Disbursed</span>
+                        <span class="font-black text-sm text-slate-900 block">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($va->contract_amount) }}</span>
+                        <span class="text-xs text-emerald-600 font-semibold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($va->paid_amount) }} Disbursed</span>
                     </div>
                 </div>
             @empty

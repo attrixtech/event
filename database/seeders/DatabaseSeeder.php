@@ -48,67 +48,81 @@ use App\Models\Ticket;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
+use App\Support\CountryProfile;
 use Carbon\Carbon;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $seedCountry = CountryProfile::seedCode();
+        $profileCountry = $seedCountry === CountryProfile::code() ? null : $seedCountry;
+        $taxRate = CountryProfile::taxRate($profileCountry);
+        $loc0 = CountryProfile::sampleLocation(0, $seedCountry);
+        $loc1 = CountryProfile::sampleLocation(1, $seedCountry);
+        $loc2 = CountryProfile::sampleLocation(2, $seedCountry);
+        $loc3 = CountryProfile::sampleLocation(3, $seedCountry);
+
         // 1. Company
         $company = Company::create([
-            'name' => 'thrumble.event',
-            'code' => 'GV-ENT',
-            'email' => 'contact@thrumble.event',
-            'phone' => '+91 98200 12345',
-            'address' => 'Floor 12, Crescenzo Tower, G-Block, Bandra Kurla Complex',
-            'city' => 'Mumbai',
-            'state' => 'Maharashtra',
-            'country' => 'India',
-            'currency' => 'INR',
-            'currency_symbol' => '₹',
-            'tax_number' => '27AAACG1234F1Z5',
+            'name' => config('branding.name'),
+            'code' => 'EV-ENT',
+            'email' => CountryProfile::brandEmail(),
+            'phone' => CountryProfile::phone($profileCountry),
+            'address' => CountryProfile::street($profileCountry),
+            'city' => CountryProfile::city($profileCountry),
+            'state' => CountryProfile::state($profileCountry),
+            'country' => CountryProfile::countryName($profileCountry),
+            'currency' => CountryProfile::currencyCode($profileCountry),
+            'currency_symbol' => CountryProfile::currencySymbol($profileCountry),
+            'tax_number' => CountryProfile::taxId($profileCountry),
             'status' => 'active',
         ]);
 
         // 2. Branches
-        $branchMumbai = Branch::create([
+        $branchHQ = Branch::create([
             'company_id' => $company->id,
-            'name' => 'Mumbai Corporate HQ',
-            'code' => 'BOM-01',
-            'phone' => '+91 22 6677 8899',
-            'email' => 'mumbai@thrumble.event',
-            'city' => 'Mumbai',
-            'state' => 'Maharashtra',
-            'address' => 'Bandra Kurla Complex, Bandra East, Mumbai 400051',
+            'name' => $loc0['city'] . ' Corporate HQ',
+            'code' => 'HQ-01',
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
+            'email' => CountryProfile::brandEmail('hq'),
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'address' => $loc0['full'],
             'is_main_branch' => true,
             'is_active' => true,
         ]);
 
-        $branchDelhi = Branch::create([
+        $branchRegional = Branch::create([
             'company_id' => $company->id,
-            'name' => 'Delhi NCR Regional Hub',
-            'code' => 'DEL-01',
-            'phone' => '+91 11 4455 6677',
-            'email' => 'delhi@thrumble.event',
-            'city' => 'New Delhi',
-            'state' => 'Delhi',
-            'address' => 'Statesman House, Barakhamba Road, Connaught Place, New Delhi 110001',
+            'name' => $loc1['city'] . ' Regional Hub',
+            'code' => 'REG-01',
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'email' => CountryProfile::brandEmail('regional'),
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'address' => $loc1['full'],
             'is_main_branch' => false,
             'is_active' => true,
         ]);
 
-        $branchBlr = Branch::create([
+        $branchHub = Branch::create([
             'company_id' => $company->id,
-            'name' => 'Bangalore Tech & Innovation Hub',
-            'code' => 'BLR-01',
-            'phone' => '+91 80 3344 5566',
-            'email' => 'blr@thrumble.event',
-            'city' => 'Bengaluru',
-            'state' => 'Karnataka',
-            'address' => '100 Feet Road, Indiranagar, Bengaluru 560038',
+            'name' => $loc2['city'] . ' Innovation Hub',
+            'code' => 'HUB-01',
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
+            'email' => CountryProfile::brandEmail('hub'),
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'address' => $loc2['full'],
             'is_main_branch' => false,
             'is_active' => true,
         ]);
+
+        // Keep legacy local aliases for downstream records
+        $branchMumbai = $branchHQ;
+        $branchDelhi = $branchRegional;
+        $branchBlr = $branchHub;
 
         // 3. Departments
         $deptProduction = Department::create(['company_id' => $company->id, 'name' => 'Event Production & Staging', 'code' => 'PROD']);
@@ -135,12 +149,19 @@ class DatabaseSeeder extends Seeder
         // 5. Users
         $defaultPassword = Hash::make('password');
 
+        $adminName = CountryProfile::samplePerson(0, $seedCountry);
+        $managerName = CountryProfile::samplePerson(1, $seedCountry);
+        $salesName = CountryProfile::samplePerson(2, $seedCountry);
+        $financeName = CountryProfile::samplePerson(3, $seedCountry);
+        $clientName = CountryProfile::samplePerson(4, $seedCountry);
+        $vendorName = CountryProfile::samplePerson(5, $seedCountry);
+
         $adminUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
-            'name' => 'Vikramaditya Singhania',
-            'email' => 'admin@thrumble.event',
-            'phone' => '+91 98201 99999',
+            'name' => $adminName,
+            'email' => CountryProfile::demoEmail('admin'),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
             'role' => 'super_admin',
             'status' => 'active',
             'password' => $defaultPassword,
@@ -149,9 +170,9 @@ class DatabaseSeeder extends Seeder
         $managerUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
-            'name' => 'Priya Sharma',
-            'email' => 'manager@thrumble.event',
-            'phone' => '+91 98202 88888',
+            'name' => $managerName,
+            'email' => CountryProfile::demoEmail('manager'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'role' => 'event_manager',
             'status' => 'active',
             'password' => $defaultPassword,
@@ -160,9 +181,9 @@ class DatabaseSeeder extends Seeder
         $salesUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchDelhi->id,
-            'name' => 'Rajesh Verma',
-            'email' => 'sales@thrumble.event',
-            'phone' => '+91 98203 77777',
+            'name' => $salesName,
+            'email' => CountryProfile::demoEmail('sales'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'role' => 'sales_executive',
             'status' => 'active',
             'password' => $defaultPassword,
@@ -171,9 +192,9 @@ class DatabaseSeeder extends Seeder
         $financeUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
-            'name' => 'Anita Desai',
-            'email' => 'finance@thrumble.event',
-            'phone' => '+91 98204 66666',
+            'name' => $financeName,
+            'email' => CountryProfile::demoEmail('finance'),
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
             'role' => 'accountant',
             'status' => 'active',
             'password' => $defaultPassword,
@@ -182,9 +203,9 @@ class DatabaseSeeder extends Seeder
         $clientUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
-            'name' => 'Rahul Oberoi',
-            'email' => 'client@thrumble.event',
-            'phone' => '+91 98205 55555',
+            'name' => $clientName,
+            'email' => CountryProfile::demoEmail('client'),
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
             'role' => 'client',
             'status' => 'active',
             'password' => $defaultPassword,
@@ -193,27 +214,30 @@ class DatabaseSeeder extends Seeder
         $vendorUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
-            'name' => 'Farhan Qureshi',
-            'email' => 'vendor@thrumble.event',
-            'phone' => '+91 98206 44444',
+            'name' => $vendorName,
+            'email' => CountryProfile::demoEmail('vendor'),
+            'phone' => CountryProfile::samplePhone(5, $seedCountry),
             'role' => 'vendor',
             'status' => 'active',
             'password' => $defaultPassword,
         ]);
 
         // Employees
+        $managerParts = explode(' ', $managerName, 2);
+        $salesParts = explode(' ', $salesName, 2);
+
         Employee::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
             'department_id' => $deptProduction->id,
             'user_id' => $managerUser->id,
             'employee_code' => 'EMP-001',
-            'first_name' => 'Priya',
-            'last_name' => 'Sharma',
-            'email' => 'manager@thrumble.event',
-            'phone' => '+91 98202 88888',
+            'first_name' => $managerParts[0],
+            'last_name' => $managerParts[1] ?? '',
+            'email' => CountryProfile::demoEmail('manager'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'designation' => 'Senior Event Director',
-            'salary' => 120000.00,
+            'salary' => CountryProfile::scaledAmount(120000.00, $seedCountry),
             'joining_date' => '2022-03-15',
             'status' => 'active',
         ]);
@@ -224,12 +248,12 @@ class DatabaseSeeder extends Seeder
             'department_id' => $deptSales->id,
             'user_id' => $salesUser->id,
             'employee_code' => 'EMP-002',
-            'first_name' => 'Rajesh',
-            'last_name' => 'Verma',
-            'email' => 'sales@thrumble.event',
-            'phone' => '+91 98203 77777',
+            'first_name' => $salesParts[0],
+            'last_name' => $salesParts[1] ?? '',
+            'email' => CountryProfile::demoEmail('sales'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'designation' => 'Lead Client Partner',
-            'salary' => 95000.00,
+            'salary' => CountryProfile::scaledAmount(95000.00, $seedCountry),
             'joining_date' => '2022-07-01',
             'status' => 'active',
         ]);
@@ -240,13 +264,13 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchMumbai->id,
             'user_id' => $clientUser->id,
             'client_code' => 'CL-1001',
-            'name' => 'Rahul & Sanjana Oberoi',
-            'company_name' => 'Oberoi Global Enterprises',
-            'email' => 'rahul@oberoienterprises.com',
-            'phone' => '+91 98205 55555',
-            'city' => 'Mumbai',
-            'state' => 'Maharashtra',
-            'tax_number' => '27AAFCO9999M1Z8',
+            'name' => $clientName,
+            'company_name' => CountryProfile::sampleCompany(0, $seedCountry),
+            'email' => CountryProfile::demoEmail('client'),
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'tax_number' => CountryProfile::sampleTaxId(0, $seedCountry),
             'client_type' => 'wedding',
             'status' => 'active',
             'notes' => 'High-profile luxury wedding client.',
@@ -256,13 +280,13 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchBlr->id,
             'client_code' => 'CL-1002',
-            'name' => 'NexusTech Innovations Ltd.',
-            'company_name' => 'NexusTech Innovations',
-            'email' => 'events@nexustech.io',
-            'phone' => '+91 80 4999 1234',
-            'city' => 'Bengaluru',
-            'state' => 'Karnataka',
-            'tax_number' => '29AAACN8888F1Z2',
+            'name' => CountryProfile::sampleCompany(1, $seedCountry),
+            'company_name' => CountryProfile::sampleCompany(1, $seedCountry),
+            'email' => 'events@' . CountryProfile::brandDomain(),
+            'phone' => CountryProfile::samplePhone(6, $seedCountry),
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'tax_number' => CountryProfile::sampleTaxId(1, $seedCountry),
             'client_type' => 'corporate',
             'status' => 'active',
             'notes' => 'Annual global tech summit and conference client.',
@@ -272,12 +296,13 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchDelhi->id,
             'client_code' => 'CL-1003',
-            'name' => 'Apex Auto Manufacturers Association',
-            'company_name' => 'Apex Mobility Group',
-            'email' => 'expo@apexmobility.org',
-            'phone' => '+91 11 2345 6789',
-            'city' => 'New Delhi',
-            'state' => 'Delhi',
+            'name' => CountryProfile::sampleCompany(2, $seedCountry),
+            'company_name' => CountryProfile::sampleCompany(2, $seedCountry),
+            'email' => 'expo@' . CountryProfile::brandDomain(),
+            'phone' => CountryProfile::samplePhone(7, $seedCountry),
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'tax_number' => CountryProfile::sampleTaxId(2, $seedCountry),
             'client_type' => 'corporate',
             'status' => 'active',
             'notes' => 'Large-scale automotive exhibition organizers.',
@@ -288,17 +313,17 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
             'assigned_to' => $salesUser->id,
-            'title' => 'Winter Destination Wedding in Udaipur',
-            'contact_name' => 'Kavita Chawla',
-            'email' => 'kavita.c@gmail.com',
-            'phone' => '+91 98111 22334',
+            'title' => 'Winter Destination Wedding in ' . $loc3['city'],
+            'contact_name' => CountryProfile::samplePerson(6, $seedCountry),
+            'email' => 'lead1@' . CountryProfile::brandDomain(),
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
             'source' => 'website',
             'event_type' => 'wedding',
             'event_date' => Carbon::now()->addMonths(3)->toDateString(),
             'estimated_guests' => 350,
-            'estimated_budget' => 4500000.00,
+            'estimated_budget' => CountryProfile::scaledAmount(4500000.00, $seedCountry),
             'status' => 'qualified',
-            'requirements' => '3-day royal palace wedding with sangeet, mehendi, and reception dinner.',
+            'requirements' => '3-day luxury destination wedding with welcome dinner, ceremony, and reception gala.',
         ]);
 
         Lead::create([
@@ -306,14 +331,14 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchBlr->id,
             'assigned_to' => $salesUser->id,
             'title' => 'AI Revolution Product Keynote 2026',
-            'contact_name' => 'David Lee',
-            'email' => 'david.lee@synthetica.ai',
-            'phone' => '+91 98450 11223',
+            'contact_name' => CountryProfile::samplePerson(7, $seedCountry),
+            'email' => 'lead2@' . CountryProfile::brandDomain(),
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
             'source' => 'referral',
             'event_type' => 'product_launch',
             'event_date' => Carbon::now()->addMonths(2)->toDateString(),
             'estimated_guests' => 500,
-            'estimated_budget' => 2000000.00,
+            'estimated_budget' => CountryProfile::scaledAmount(2000000.00, $seedCountry),
             'status' => 'proposal_sent',
             'requirements' => 'Curved 4K LED backdrop, live stream to YouTube/LinkedIn, press lounge.',
         ]);
@@ -380,34 +405,34 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
             'name' => 'The Imperial Grand Palace & Gardens',
-            'venue_code' => 'VEN-MUM-01',
+            'venue_code' => 'VEN-HQ-01',
             'type' => 'banquet_hall',
             'capacity' => 1200,
-            'contact_person' => 'Sunil Shetty',
-            'contact_phone' => '+91 22 2654 3210',
-            'contact_email' => 'banquets@imperialgrand.com',
-            'city' => 'Mumbai',
-            'state' => 'Maharashtra',
-            'address' => 'Worli Sea Face, Mumbai 400018',
-            'rental_cost_per_day' => 450000.00,
-            'amenities' => 'Pillarless Ballroom, 2 Acre Royal Lawn, Valet Parking 400 Cars, Green Rooms, 100% DG Backup',
+            'contact_person' => CountryProfile::samplePerson(8, $seedCountry),
+            'contact_phone' => CountryProfile::samplePhone(0, $seedCountry),
+            'contact_email' => 'banquets@imperialgrand.example.com',
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'address' => $loc0['full'],
+            'rental_cost_per_day' => CountryProfile::scaledAmount(450000.00, $seedCountry),
+            'amenities' => 'Pillarless Ballroom, 2 Acre Royal Lawn, Valet Parking 400 Cars, Green Rooms, 100% Power Backup',
             'status' => 'available',
         ]);
 
         $venue2 = Venue::create([
             'company_id' => $company->id,
             'branch_id' => $branchDelhi->id,
-            'name' => 'Bharat Convention Center & Grand Arena',
-            'venue_code' => 'VEN-DEL-01',
+            'name' => 'Metro Convention Center & Grand Arena',
+            'venue_code' => 'VEN-REG-01',
             'type' => 'convention_centre',
             'capacity' => 5000,
-            'contact_person' => 'Harshvardhan Kapoor',
-            'contact_phone' => '+91 11 2987 6543',
-            'contact_email' => 'events@bharatconvention.org',
-            'city' => 'New Delhi',
-            'state' => 'Delhi',
-            'address' => 'Pragati Maidan Complex, New Delhi 110002',
-            'rental_cost_per_day' => 850000.00,
+            'contact_person' => CountryProfile::samplePerson(9, $seedCountry),
+            'contact_phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'contact_email' => 'events@metroconvention.example.com',
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'address' => $loc1['full'],
+            'rental_cost_per_day' => CountryProfile::scaledAmount(850000.00, $seedCountry),
             'amenities' => 'Plenary Hall for 3000, 8 Breakout Rooms, Exhibition Floor 50,000 sq.ft, Broadcast Studio',
             'status' => 'available',
         ]);
@@ -415,17 +440,17 @@ class DatabaseSeeder extends Seeder
         $venue3 = Venue::create([
             'company_id' => $company->id,
             'branch_id' => $branchBlr->id,
-            'name' => 'Silicon View Sky Lounge & Lawn',
-            'venue_code' => 'VEN-BLR-01',
+            'name' => 'Skyline View Lounge & Lawn',
+            'venue_code' => 'VEN-HUB-01',
             'type' => 'hotel',
             'capacity' => 600,
-            'contact_person' => 'Kavya Nair',
-            'contact_phone' => '+91 80 4123 9876',
-            'contact_email' => 'banquets@siliconview.com',
-            'city' => 'Bengaluru',
-            'state' => 'Karnataka',
-            'address' => 'Whitefield Main Road, Bengaluru 560066',
-            'rental_cost_per_day' => 250000.00,
+            'contact_person' => CountryProfile::samplePerson(10, $seedCountry),
+            'contact_phone' => CountryProfile::samplePhone(2, $seedCountry),
+            'contact_email' => 'banquets@skylineview.example.com',
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'address' => $loc2['full'],
+            'rental_cost_per_day' => CountryProfile::scaledAmount(250000.00, $seedCountry),
             'amenities' => 'Rooftop Infinity Deck, Acoustic Ballroom, 10Gbps Dedicated Fiber, EV Charging Stations',
             'status' => 'available',
         ]);
@@ -433,17 +458,17 @@ class DatabaseSeeder extends Seeder
         $venue4 = Venue::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
-            'name' => 'Goa Azure Oceanfront Resort',
-            'venue_code' => 'VEN-GOA-01',
+            'name' => 'Azure Oceanfront Resort',
+            'venue_code' => 'VEN-RES-01',
             'type' => 'resort',
             'capacity' => 800,
-            'contact_person' => 'Carlos D Souza',
-            'contact_phone' => '+91 832 277 8899',
-            'contact_email' => 'weddings@goaazure.com',
-            'city' => 'Candolim',
-            'state' => 'Goa',
-            'address' => 'Sinquerim Beach Road, Candolim, Goa 403515',
-            'rental_cost_per_day' => 550000.00,
+            'contact_person' => CountryProfile::samplePerson(11, $seedCountry),
+            'contact_phone' => CountryProfile::samplePhone(3, $seedCountry),
+            'contact_email' => 'weddings@azureresort.example.com',
+            'city' => $loc3['city'],
+            'state' => $loc3['state'],
+            'address' => $loc3['full'],
+            'rental_cost_per_day' => CountryProfile::scaledAmount(550000.00, $seedCountry),
             'amenities' => 'Private White Sand Beach, Sunset Amphitheatre, 120 Luxury Villa Rooms, Open-Air Banquet',
             'status' => 'available',
         ]);
@@ -460,10 +485,10 @@ class DatabaseSeeder extends Seeder
             'vendor_category_id' => $vcatAudio->id,
             'vendor_code' => 'VND-AV-01',
             'name' => 'SoundCraft Pro Audio & Trussing',
-            'business_name' => 'SoundCraft Pro Audio Pvt Ltd',
-            'email' => 'bookings@soundcraftpro.in',
-            'phone' => '+91 98206 44444',
-            'city' => 'Mumbai',
+            'business_name' => CountryProfile::sampleCompany(3, $seedCountry),
+            'email' => 'bookings@soundcraftpro.example.com',
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
+            'city' => $loc0['city'],
             'rating' => 4.90,
             'services_offered' => 'Line Array JBL VTX, Shure Axient Digital, GrandMA3 Lighting console, P3 LED Wall',
             'payment_terms' => '50% advance upon contract, 50% post-event within 7 days',
@@ -475,12 +500,12 @@ class DatabaseSeeder extends Seeder
             'vendor_category_id' => $vcatDecor->id,
             'vendor_code' => 'VND-DEC-01',
             'name' => 'Floral Symphony Studios',
-            'business_name' => 'Floral Symphony Luxury Decor',
-            'email' => 'design@floralsymphony.in',
-            'phone' => '+91 98207 33333',
-            'city' => 'Mumbai',
+            'business_name' => CountryProfile::sampleCompany(4, $seedCountry),
+            'email' => 'design@floralsymphony.example.com',
+            'phone' => CountryProfile::samplePhone(5, $seedCountry),
+            'city' => $loc0['city'],
             'rating' => 4.85,
-            'services_offered' => 'Imported Dutch florals, Crystal chandeliers, Royal mandap fabrication, Thematic lighting',
+            'services_offered' => 'Imported Dutch florals, Crystal chandeliers, Stage fabrication, Thematic lighting',
             'payment_terms' => '40% advance, 40% on load-in, 20% post event',
             'status' => 'active',
         ]);
@@ -490,12 +515,12 @@ class DatabaseSeeder extends Seeder
             'vendor_category_id' => $vcatCatering->id,
             'vendor_code' => 'VND-CAT-01',
             'name' => 'Royal Saffron Gourmet Caterers',
-            'business_name' => 'Royal Saffron Hospitality',
-            'email' => 'cheftable@royalsaffron.com',
-            'phone' => '+91 98208 22222',
-            'city' => 'Mumbai',
+            'business_name' => CountryProfile::sampleCompany(5, $seedCountry),
+            'email' => 'cheftable@royalsaffron.example.com',
+            'phone' => CountryProfile::samplePhone(6, $seedCountry),
+            'city' => $loc0['city'],
             'rating' => 4.95,
-            'services_offered' => 'Pan-Indian royal thalis, Continental live counters, Molecular gastronomy desserts, Barcraft',
+            'services_offered' => 'Fine dining banquets, Continental live counters, Molecular gastronomy desserts, Barcraft',
             'payment_terms' => '50% advance, balance on event morning',
             'status' => 'active',
         ]);
@@ -506,9 +531,9 @@ class DatabaseSeeder extends Seeder
             'vendor_code' => 'VND-MED-01',
             'name' => 'CinePixel Studios & Drone Works',
             'business_name' => 'CinePixel Cinema Works',
-            'email' => 'hello@cinepixel.com',
-            'phone' => '+91 98209 11111',
-            'city' => 'Mumbai',
+            'email' => 'hello@cinepixel.example.com',
+            'phone' => CountryProfile::samplePhone(7, $seedCountry),
+            'city' => $loc0['city'],
             'rating' => 4.90,
             'services_offered' => '4K RED Cinema cameras, DJI Inspire 3 Drones, Same-day video edit teaser, VR Live 360',
             'payment_terms' => '50% advance, balance on raw footage delivery',
@@ -743,7 +768,7 @@ class DatabaseSeeder extends Seeder
             'location_within_venue' => 'Poolside Lawns',
             'speaker_performer' => 'Folk Artists & Live Flute Maestro',
             'activity_description' => 'Traditional mehendi artists, interactive bangle stalls, sangria counters, and acoustic live set.',
-            'in_charge_person' => 'Priya Sharma',
+            'in_charge_person' => $managerName,
             'status' => 'scheduled',
         ]);
 
@@ -756,7 +781,7 @@ class DatabaseSeeder extends Seeder
             'location_within_venue' => 'Grand Crystal Ballroom',
             'speaker_performer' => 'Celebrity Emcee + DJ Chetas Live',
             'activity_description' => 'Family choreography performances, LED visual countdown, awards ceremony, followed by 3-hour EDM-Bollywood mashup.',
-            'in_charge_person' => 'Priya Sharma',
+            'in_charge_person' => $managerName,
             'status' => 'scheduled',
         ]);
 
@@ -769,7 +794,7 @@ class DatabaseSeeder extends Seeder
             'location_within_venue' => 'Palace Main Boulevard Gate',
             'speaker_performer' => 'Brass Band & 21-Dhol Ensemble',
             'activity_description' => 'Baraat procession featuring vintage convertible Rolls-Royce, flower petal showers, and energetic family procession.',
-            'in_charge_person' => 'Rajesh Verma',
+            'in_charge_person' => $salesName,
             'status' => 'scheduled',
         ]);
 
@@ -782,7 +807,7 @@ class DatabaseSeeder extends Seeder
             'location_within_venue' => 'Lakeside Mandap Arena',
             'speaker_performer' => 'Sitar & Santoor Ensemble',
             'activity_description' => 'Elevated circular hydraulic mandap with 360-degree guest seating, cold pyros during varmala exchange.',
-            'in_charge_person' => 'Priya Sharma',
+            'in_charge_person' => $managerName,
             'status' => 'scheduled',
         ]);
 
@@ -795,7 +820,7 @@ class DatabaseSeeder extends Seeder
             'location_within_venue' => 'Imperial Gardens',
             'speaker_performer' => 'Live Symphony Orchestra',
             'activity_description' => '150-dish curated feast featuring royal Awadhi, Gujarati thali, and live European rotisserie counters.',
-            'in_charge_person' => 'Anita Desai',
+            'in_charge_person' => $financeName,
             'status' => 'scheduled',
         ]);
 
@@ -1000,12 +1025,12 @@ class DatabaseSeeder extends Seeder
         $grpGroom = GuestGroup::create(['company_id' => $company->id, 'event_id' => $eventWedding->id, 'name' => 'Groom Family & Corporate Guests']);
 
         $sampleGuests = [
-            ['name' => 'Dr. Harish & Meera Malhotra', 'email' => 'harish.m@gmail.com', 'phone' => '+91 98210 11223', 'grp' => $grpVIP->id, 'rsvp' => 'attending', 'plus' => 2, 'table' => 'T-01 (VIP)'],
-            ['name' => 'Kapil & Ananya Singhania', 'email' => 'kapil.s@singhania.com', 'phone' => '+91 98210 22334', 'grp' => $grpVIP->id, 'rsvp' => 'attending', 'plus' => 1, 'table' => 'T-02 (VIP)'],
-            ['name' => 'Rohit Saxena', 'email' => 'rohit.saxena@outlook.com', 'phone' => '+91 98210 33445', 'grp' => $grpGroom->id, 'rsvp' => 'attending', 'plus' => 0, 'table' => 'T-07'],
-            ['name' => 'Natasha Mehta', 'email' => 'natasha.m@fashion.in', 'phone' => '+91 98210 44556', 'grp' => $grpBride->id, 'rsvp' => 'attending', 'plus' => 1, 'table' => 'T-11'],
-            ['name' => 'Vikram & Sunita Goel', 'email' => 'vgoel@goelgroup.com', 'phone' => '+91 98210 55667', 'grp' => $grpGroom->id, 'rsvp' => 'declined', 'plus' => 0, 'table' => null],
-            ['name' => 'Sameer Merchant', 'email' => 'sameer@merchantco.in', 'phone' => '+91 98210 66778', 'grp' => $grpVIP->id, 'rsvp' => 'pending', 'plus' => 1, 'table' => 'T-03 (VIP)'],
+            ['name' => CountryProfile::samplePerson(0, $seedCountry), 'email' => 'guest1@' . CountryProfile::brandDomain(), 'phone' => CountryProfile::samplePhone(0, $seedCountry), 'grp' => $grpVIP->id, 'rsvp' => 'attending', 'plus' => 2, 'table' => 'T-01 (VIP)'],
+            ['name' => CountryProfile::samplePerson(1, $seedCountry), 'email' => 'guest2@' . CountryProfile::brandDomain(), 'phone' => CountryProfile::samplePhone(1, $seedCountry), 'grp' => $grpVIP->id, 'rsvp' => 'attending', 'plus' => 1, 'table' => 'T-02 (VIP)'],
+            ['name' => CountryProfile::samplePerson(2, $seedCountry), 'email' => 'guest3@' . CountryProfile::brandDomain(), 'phone' => CountryProfile::samplePhone(2, $seedCountry), 'grp' => $grpGroom->id, 'rsvp' => 'attending', 'plus' => 0, 'table' => 'T-07'],
+            ['name' => CountryProfile::samplePerson(3, $seedCountry), 'email' => 'guest4@' . CountryProfile::brandDomain(), 'phone' => CountryProfile::samplePhone(3, $seedCountry), 'grp' => $grpBride->id, 'rsvp' => 'attending', 'plus' => 1, 'table' => 'T-11'],
+            ['name' => CountryProfile::samplePerson(4, $seedCountry), 'email' => 'guest5@' . CountryProfile::brandDomain(), 'phone' => CountryProfile::samplePhone(4, $seedCountry), 'grp' => $grpGroom->id, 'rsvp' => 'declined', 'plus' => 0, 'table' => null],
+            ['name' => CountryProfile::samplePerson(5, $seedCountry), 'email' => 'guest6@' . CountryProfile::brandDomain(), 'phone' => CountryProfile::samplePhone(5, $seedCountry), 'grp' => $grpVIP->id, 'rsvp' => 'pending', 'plus' => 1, 'table' => 'T-03 (VIP)'],
         ];
 
         foreach ($sampleGuests as $idx => $g) {
@@ -1055,9 +1080,9 @@ class DatabaseSeeder extends Seeder
             'ticket_type_id' => $tTypeVIP->id,
             'ticket_number' => 'TCK-2026-SUN-0001',
             'qr_token' => 'QR-SUNWAVE-8899-A001',
-            'holder_name' => 'Armaan Malik',
-            'holder_email' => 'armaan@malikstudios.com',
-            'holder_phone' => '+91 98111 55667',
+            'holder_name' => CountryProfile::samplePerson(6, $seedCountry),
+            'holder_email' => 'vip1@' . CountryProfile::brandDomain(),
+            'holder_phone' => CountryProfile::samplePhone(6, $seedCountry),
             'price_paid' => 7999.00,
             'payment_status' => 'paid',
             'ticket_status' => 'valid',
@@ -1069,9 +1094,9 @@ class DatabaseSeeder extends Seeder
             'ticket_type_id' => $tTypeGA->id,
             'ticket_number' => 'TCK-2026-SUN-0002',
             'qr_token' => 'QR-SUNWAVE-8899-B002',
-            'holder_name' => 'Deepak Shenoy',
-            'holder_email' => 'deepak@capitalmind.in',
-            'holder_phone' => '+91 98111 66778',
+            'holder_name' => CountryProfile::samplePerson(7, $seedCountry),
+            'holder_email' => 'ga1@' . CountryProfile::brandDomain(),
+            'holder_phone' => CountryProfile::samplePhone(7, $seedCountry),
             'price_paid' => 2499.00,
             'payment_status' => 'paid',
             'ticket_status' => 'valid',
@@ -1084,7 +1109,7 @@ class DatabaseSeeder extends Seeder
             'client_id' => $client1->id,
             'event_id' => $eventWedding->id,
             'proposal_number' => 'PROP-2026-0042',
-            'title' => 'Proposal for Royal Heritage Wedding of Aryan & Sanjana',
+            'title' => 'Proposal for ' . $eventWedding->title,
             'total_amount' => 4200000.00,
             'valid_until' => Carbon::now()->addDays(30)->toDateString(),
             'status' => 'approved',
@@ -1092,6 +1117,10 @@ class DatabaseSeeder extends Seeder
             'deliverables' => '3 Days of complete staging, professional sound and intelligent lighting, 4K videography, hospitality desk, luxury vintage car.',
             'terms_and_conditions' => 'Advance 50% on confirmation, 40% two weeks prior to event, 10% on completion.',
         ]);
+
+        $qtnGrandTotal = 4200000.00;
+        $qtnSubtotal = round($qtnGrandTotal / (1 + ($taxRate / 100)), 2);
+        $qtnTaxAmount = round($qtnGrandTotal - $qtnSubtotal, 2);
 
         $quotation = Quotation::create([
             'company_id' => $company->id,
@@ -1102,11 +1131,11 @@ class DatabaseSeeder extends Seeder
             'quotation_number' => 'QTN-2026-0091',
             'issue_date' => Carbon::now()->subDays(15)->toDateString(),
             'valid_until' => Carbon::now()->addDays(15)->toDateString(),
-            'subtotal' => 3559322.00,
+            'subtotal' => $qtnSubtotal,
             'discount' => 0.00,
-            'tax_rate' => 18.00,
-            'tax_amount' => 640678.00,
-            'grand_total' => 4200000.00,
+            'tax_rate' => $taxRate,
+            'tax_amount' => $qtnTaxAmount,
+            'grand_total' => $qtnGrandTotal,
             'status' => 'accepted',
             'notes' => 'Includes all logistics, staging, and 3-day production.',
         ]);
@@ -1118,11 +1147,15 @@ class DatabaseSeeder extends Seeder
             'description' => 'Complete 3-day decor, staging, sound, lighting, artist hospitality and coordination.',
             'quantity' => 1,
             'unit' => 'event',
-            'unit_price' => 3559322.00,
-            'total_price' => 3559322.00,
+            'unit_price' => $qtnSubtotal,
+            'total_price' => $qtnSubtotal,
         ]);
 
         // 21. Invoices & Payments
+        $inv1Total = 2500000.00;
+        $inv1Sub = round($inv1Total / (1 + ($taxRate / 100)), 2);
+        $inv1Tax = round($inv1Total - $inv1Sub, 2);
+
         $inv1 = Invoice::create([
             'company_id' => $company->id,
             'branch_id' => $branchMumbai->id,
@@ -1131,12 +1164,12 @@ class DatabaseSeeder extends Seeder
             'invoice_number' => 'INV-2026-0101',
             'invoice_date' => Carbon::now()->subDays(12)->toDateString(),
             'due_date' => Carbon::now()->addDays(2)->toDateString(),
-            'subtotal' => 2118644.00,
+            'subtotal' => $inv1Sub,
             'discount' => 0.00,
-            'tax_rate' => 18.00,
-            'tax_amount' => 381356.00,
-            'grand_total' => 2500000.00,
-            'paid_amount' => 2500000.00,
+            'tax_rate' => $taxRate,
+            'tax_amount' => $inv1Tax,
+            'grand_total' => $inv1Total,
+            'paid_amount' => $inv1Total,
             'balance_due' => 0.00,
             'status' => 'paid',
             'notes' => 'First milestone booking advance payment (60%).',
@@ -1144,10 +1177,10 @@ class DatabaseSeeder extends Seeder
 
         InvoiceItem::create([
             'invoice_id' => $inv1->id,
-            'description' => 'Event Confirmation & Staging Advance for Royal Heritage Wedding',
+            'description' => 'Event Confirmation & Staging Advance for ' . $eventWedding->title,
             'quantity' => 1,
-            'unit_price' => 2118644.00,
-            'total_price' => 2118644.00,
+            'unit_price' => $inv1Sub,
+            'total_price' => $inv1Sub,
         ]);
 
         Payment::create([
@@ -1158,12 +1191,16 @@ class DatabaseSeeder extends Seeder
             'event_id' => $eventWedding->id,
             'payment_number' => 'PAY-2026-0088',
             'payment_date' => Carbon::now()->subDays(10)->toDateString(),
-            'amount' => 2500000.00,
+            'amount' => $inv1Total,
             'payment_method' => 'bank_transfer',
-            'transaction_reference' => 'HDFC-RTGS-9900118822',
+            'transaction_reference' => 'WIRE-REF-9900118822',
             'status' => 'completed',
-            'notes' => 'Advance received via RTGS.',
+            'notes' => 'Advance received via bank transfer.',
         ]);
+
+        $inv2Total = 1700000.00;
+        $inv2Sub = round($inv2Total / (1 + ($taxRate / 100)), 2);
+        $inv2Tax = round($inv2Total - $inv2Sub, 2);
 
         $inv2 = Invoice::create([
             'company_id' => $company->id,
@@ -1173,13 +1210,13 @@ class DatabaseSeeder extends Seeder
             'invoice_number' => 'INV-2026-0102',
             'invoice_date' => Carbon::now()->subDays(2)->toDateString(),
             'due_date' => Carbon::now()->addDays(14)->toDateString(),
-            'subtotal' => 1440678.00,
+            'subtotal' => $inv2Sub,
             'discount' => 0.00,
-            'tax_rate' => 18.00,
-            'tax_amount' => 259322.00,
-            'grand_total' => 1700000.00,
+            'tax_rate' => $taxRate,
+            'tax_amount' => $inv2Tax,
+            'grand_total' => $inv2Total,
             'paid_amount' => 0.00,
-            'balance_due' => 1700000.00,
+            'balance_due' => $inv2Total,
             'status' => 'unpaid',
             'notes' => 'Second & final milestone invoice due prior to load-in.',
         ]);
@@ -1188,8 +1225,8 @@ class DatabaseSeeder extends Seeder
             'invoice_id' => $inv2->id,
             'description' => 'Balance Settlement & Production Execution Milestone',
             'quantity' => 1,
-            'unit_price' => 1440678.00,
-            'total_price' => 1440678.00,
+            'unit_price' => $inv2Sub,
+            'total_price' => $inv2Sub,
         ]);
 
         // Catering Menus
@@ -1230,9 +1267,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // System Settings
-        SystemSetting::create(['company_id' => $company->id, 'key' => 'company_name', 'value' => 'thrumble.event']);
-        SystemSetting::create(['company_id' => $company->id, 'key' => 'tax_rate_gst', 'value' => '18']);
-        SystemSetting::create(['company_id' => $company->id, 'key' => 'currency_symbol', 'value' => '₹']);
+        SystemSetting::create(['company_id' => $company->id, 'key' => 'company_name', 'value' => config('branding.name')]);
+        SystemSetting::create(['company_id' => $company->id, 'key' => 'tax_rate_gst', 'value' => (string) $taxRate]);
+        SystemSetting::create(['company_id' => $company->id, 'key' => 'tax_label', 'value' => CountryProfile::taxLabel($profileCountry)]);
+        SystemSetting::create(['company_id' => $company->id, 'key' => 'currency_code', 'value' => CountryProfile::currencyCode($profileCountry)]);
+        SystemSetting::create(['company_id' => $company->id, 'key' => 'currency_symbol', 'value' => CountryProfile::currencySymbol($profileCountry)]);
         SystemSetting::create(['company_id' => $company->id, 'key' => 'default_booking_advance_percent', 'value' => '50']);
     }
 }

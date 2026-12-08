@@ -37,7 +37,7 @@
 
                     <div class="p-5 space-y-2 text-xs text-slate-600">
                         <p><i class="fa-solid fa-users text-purple-500 w-4 mr-1"></i>Max Capacity: <strong>{{ number_format($venue->capacity) }} Guests</strong></p>
-                        <p><i class="fa-solid fa-indian-rupee-sign text-emerald-600 w-4 mr-1"></i>Daily Rental: <strong>₹{{ number_format($venue->rental_cost_per_day) }}</strong></p>
+                        <p><i class="fa-solid fa-money-bill-wave text-emerald-600 w-4 mr-1"></i>Daily Rental: <strong>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($venue->rental_cost_per_day) }}</strong></p>
                         <p class="text-slate-500 text-[11px] pt-1 leading-relaxed"><i class="fa-solid fa-circle-check text-slate-400 mr-1"></i>{{ $venue->amenities }}</p>
                     </div>
                 </div>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In - thrumble.event</title>
+    <title>Sign In - {{ config('branding.name') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -18,8 +18,14 @@
                         <i class="fa-solid fa-crown text-amber-300"></i>
                     </div>
                     <div>
-                        <span class="font-extrabold text-2xl tracking-tight">thrumble<span class="text-amber-300">.event</span></span>
-                        <span class="block text-xs text-rose-200 tracking-widest uppercase">ERP 2.0</span>
+                        <span class="font-extrabold text-2xl tracking-tight">
+                            @if (config('branding.prefix') || config('branding.suffix'))
+                                {{ config('branding.prefix') }}<span class="text-amber-300">{{ config('branding.suffix') }}</span>
+                            @else
+                                {{ config('branding.name') }}
+                            @endif
+                        </span>
+                        <span class="block text-xs text-rose-200 tracking-widest uppercase">{{ config('branding.tagline') }}</span>
                     </div>
                 </div>
 
@@ -47,12 +53,28 @@
             </div>
 
             <div class="mt-8 pt-4 border-t border-rose-600/50 text-[11px] text-rose-200 relative z-10 space-y-1">
-                <div>thrumble.event &copy; {{ date('Y') }}</div>
-                <div class="text-[10px] text-rose-200/80">
-                    Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-white transition">Attrix Technologies</a>
-                    &bull;
-                    Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="underline hover:text-white transition">Infusionn Pvt. Ltd.</a>
-                </div>
+                <div>{{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name')) }}</div>
+                @if (config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
+                    <div class="text-[10px] text-rose-200/80">
+                        @if (config('branding.footer.credit_text'))
+                            @if (config('branding.footer.credit_url'))
+                                <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-white transition">{{ config('branding.footer.credit_text') }}</a>
+                            @else
+                                <span>{{ config('branding.footer.credit_text') }}</span>
+                            @endif
+                        @endif
+                        @if (config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text'))
+                            &bull;
+                        @endif
+                        @if (config('branding.footer.secondary_credit_text'))
+                            @if (config('branding.footer.secondary_credit_url'))
+                                <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-white transition">{{ config('branding.footer.secondary_credit_text') }}</a>
+                            @else
+                                <span>{{ config('branding.footer.secondary_credit_text') }}</span>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -60,7 +82,7 @@
         <div class="md:col-span-7 p-8 flex flex-col justify-center">
             <div class="mb-6">
                 <h3 class="text-2xl font-bold text-white mb-1">Welcome back</h3>
-                <p class="text-xs text-slate-400">Sign in to your thrumble.event account or choose a demo role below.</p>
+                <p class="text-xs text-slate-400">Sign in to your {{ config('branding.name') }} account or choose a demo role below.</p>
             </div>
 
             @if ($errors->any())
@@ -75,7 +97,7 @@
                     <label class="block text-xs font-semibold uppercase text-slate-300 mb-1.5">Email Address</label>
                     <div class="relative">
                         <i class="fa-solid fa-envelope absolute left-3 top-3 text-slate-500 text-xs"></i>
-                        <input type="email" name="email" value="{{ old('email', 'admin@thrumble.event') }}" required class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 transition">
+                        <input type="email" name="email" value="{{ old('email', \App\Support\CountryProfile::demoEmail('admin')) }}" required class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 transition">
                     </div>
                 </div>
 
@@ -108,7 +130,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
                         <div class="truncate">
                             <span class="font-medium block truncate">Super Admin</span>
-                            <span class="text-[10px] text-slate-400">Vikramaditya S.</span>
+                            <span class="text-[10px] text-slate-400 block truncate">{{ \App\Support\CountryProfile::demoEmail('admin') }}</span>
                         </div>
                     </a>
 
@@ -116,7 +138,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
                         <div class="truncate">
                             <span class="font-medium block truncate">Event Director</span>
-                            <span class="text-[10px] text-slate-400">Priya Sharma</span>
+                            <span class="text-[10px] text-slate-400 block truncate">{{ \App\Support\CountryProfile::demoEmail('manager') }}</span>
                         </div>
                     </a>
 
@@ -124,7 +146,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                         <div class="truncate">
                             <span class="font-medium block truncate">Sales Lead</span>
-                            <span class="text-[10px] text-slate-400">Rajesh Verma</span>
+                            <span class="text-[10px] text-slate-400 block truncate">{{ \App\Support\CountryProfile::demoEmail('sales') }}</span>
                         </div>
                     </a>
 
@@ -132,7 +154,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                         <div class="truncate">
                             <span class="font-medium block truncate">Finance Lead</span>
-                            <span class="text-[10px] text-slate-400">Anita Desai</span>
+                            <span class="text-[10px] text-slate-400 block truncate">{{ \App\Support\CountryProfile::demoEmail('finance') }}</span>
                         </div>
                     </a>
                 </div>

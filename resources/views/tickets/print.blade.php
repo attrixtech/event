@@ -38,7 +38,13 @@
                     <span class="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white text-sm font-black shadow">
                         <i class="fa-solid fa-crown"></i>
                     </span>
-                    <span class="font-extrabold text-sm tracking-tight">Event<span class="text-rose-500">Flow</span> ERP</span>
+                    <span class="font-extrabold text-sm tracking-tight">
+                        @if (config('branding.prefix') || config('branding.suffix'))
+                            {{ config('branding.prefix') }}<span class="text-rose-500">{{ config('branding.suffix') }}</span>
+                        @else
+                            {{ config('branding.name') }}
+                        @endif
+                    </span>
                 </div>
                 <span class="text-[10px] font-mono font-bold uppercase tracking-widest bg-white/10 px-3 py-1 rounded-full text-rose-300">
                     Official Admission Pass
@@ -99,7 +105,7 @@
                         {{ $ticket->ticketType->name ?? 'General Admission' }}
                     </span>
                     <span class="text-xs font-bold text-slate-700 block mt-1">
-                        {{ $ticket->price_paid > 0 ? '₹' . number_format($ticket->price_paid) : 'Complimentary' }}
+                        {{ $ticket->price_paid > 0 ? \App\Support\CountryProfile::currencySymbol() . number_format($ticket->price_paid) : 'Complimentary' }}
                     </span>
                 </div>
             </div>
@@ -127,7 +133,10 @@
             <div class="text-[10px] text-slate-400 border-t border-slate-100 pt-3 space-y-1">
                 <p>&bull; Present this digital or printed pass at the security turnstile for barcode/QR scanner verification.</p>
                 <p>&bull; Duplicate scans will be flagged by the gate controller and admission will be denied.</p>
-                <p>&bull; Non-refundable and subject to organizer terms. Issued by thrumble.event.</p>
+                <p>&bull; Non-refundable and subject to organizer terms. Issued by {{ config('branding.name') }}.</p>
+                @if (config('branding.powered_by'))
+                    <p class="pt-1 text-slate-400">{{ config('branding.powered_by') }}</p>
+                @endif
             </div>
 
         </div>

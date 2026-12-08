@@ -107,7 +107,7 @@
                         </div>
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                             <span class="text-slate-400">Contract Value:</span>
-                            <span class="font-black text-slate-900 text-sm">₹{{ number_format($event->contract_value) }}</span>
+                            <span class="font-black text-slate-900 text-sm">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->contract_value) }}</span>
                         </div>
                     </div>
                 </div>

@@ -57,7 +57,7 @@
                                 <div class="text-[11px] text-rose-600 font-semibold uppercase">{{ str_replace('_', ' ', $lead->event_type) }}</div>
                             </td>
                             <td class="px-4 py-3.5 font-bold text-slate-900">
-                                ₹{{ number_format($lead->estimated_budget) }}
+                                {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($lead->estimated_budget) }}
                             </td>
                             <td class="px-4 py-3.5">
                                 <form action="{{ route('leads.status', $lead) }}" method="POST">

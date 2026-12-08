@@ -137,7 +137,7 @@ class InvoiceController extends Controller
             $invoice->event->increment('amount_received', $validated['amount']);
         }
 
-        return back()->with('success', 'Payment of ₹' . number_format($validated['amount'], 2) . ' recorded successfully.');
+        return back()->with('success', 'Payment of ' . \App\Support\CountryProfile::currencySymbol() . number_format($validated['amount'], 2) . ' recorded successfully.');
     }
 
     public function print(Invoice $invoice)

@@ -55,15 +55,15 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
             <div class="p-3 bg-slate-50 rounded-xl">
                 <span class="text-slate-400 block font-medium">Agreed Contract</span>
-                <span class="text-base font-extrabold text-slate-900">₹{{ number_format($event->contract_value) }}</span>
+                <span class="text-base font-extrabold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->contract_value) }}</span>
             </div>
             <div class="p-3 bg-emerald-50 rounded-xl">
                 <span class="text-emerald-700 block font-medium">Received Payments</span>
-                <span class="text-base font-extrabold text-emerald-800">₹{{ number_format($event->amount_received) }}</span>
+                <span class="text-base font-extrabold text-emerald-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->amount_received) }}</span>
             </div>
             <div class="p-3 bg-rose-50 rounded-xl">
                 <span class="text-rose-700 block font-medium">Actual Expenses</span>
-                <span class="text-base font-extrabold text-rose-800">₹{{ number_format($event->expenses->sum('amount')) }}</span>
+                <span class="text-base font-extrabold text-rose-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->expenses->sum('amount')) }}</span>
             </div>
             <div class="p-3 bg-purple-50 rounded-xl">
                 <span class="text-purple-700 block font-medium">Attendance & RSVPs</span>
@@ -136,7 +136,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
                         <div class="flex items-center justify-between mb-3">
                             <h3 class="font-extrabold text-sm text-slate-900 uppercase tracking-wider">Catering & Banquet Menu</h3>
-                            <span class="text-xs bg-amber-50 text-amber-700 font-bold px-2.5 py-0.5 rounded-full">Per Plate: ₹{{ number_format($event->cateringMenus->first()->per_plate_cost) }}</span>
+                            <span class="text-xs bg-amber-50 text-amber-700 font-bold px-2.5 py-0.5 rounded-full">Per Plate: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->cateringMenus->first()->per_plate_cost) }}</span>
                         </div>
                         @foreach ($event->cateringMenus as $menu)
                             <div class="p-3 bg-slate-50 rounded-xl text-xs space-y-2">
@@ -177,7 +177,7 @@
                         <p class="text-xs text-slate-500 mb-2">{{ $event->venue->address }}, {{ $event->venue->city }}</p>
                         <div class="text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-100">
                             <p><strong>Max Capacity:</strong> {{ number_format($event->venue->capacity) }} guests</p>
-                            <p><strong>Day Rental:</strong> ₹{{ number_format($event->venue->rental_cost_per_day) }}</p>
+                            <p><strong>Day Rental:</strong> {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->venue->rental_cost_per_day) }}</p>
                             <p><strong>Contact:</strong> {{ $event->venue->contact_person }} ({{ $event->venue->contact_phone }})</p>
                         </div>
                     @else
@@ -194,7 +194,7 @@
                         </div>
                         <div>
                             <h4 class="font-bold text-xs text-slate-900">{{ $event->manager->name ?? 'Unassigned' }}</h4>
-                            <p class="text-[11px] text-slate-400">{{ $event->manager->phone ?? 'manager@thrumble.event' }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $event->manager->phone ?? \App\Support\CountryProfile::demoEmail('manager') }}</p>
                         </div>
                     </div>
                 </div>
@@ -325,10 +325,10 @@
                     <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
                         <div>
                             <span class="text-slate-400">Contract Amount:</span>
-                            <span class="font-extrabold text-slate-900 ml-1">₹{{ number_format($va->contract_amount) }}</span>
+                            <span class="font-extrabold text-slate-900 ml-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($va->contract_amount) }}</span>
                         </div>
                         <div>
-                            <span class="text-emerald-700 font-semibold">₹{{ number_format($va->paid_amount) }} Paid</span>
+                            <span class="text-emerald-700 font-semibold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($va->paid_amount) }} Paid</span>
                         </div>
                     </div>
                 </div>
@@ -345,7 +345,7 @@
         <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900">Budget Allocations & Actual Spend</h3>
             @if ($event->budget)
-                <span class="text-xs font-bold text-slate-600">Contingency Buffer: {{ $event->budget->contingency_percent }}% (₹{{ number_format($event->budget->contingency_amount) }})</span>
+                <span class="text-xs font-bold text-slate-600">Contingency Buffer: {{ $event->budget->contingency_percent }}% ({{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($event->budget->contingency_amount) }})</span>
             @endif
         </div>
 
@@ -367,10 +367,10 @@
                             <tr class="hover:bg-slate-50/70">
                                 <td class="px-5 py-3 font-bold text-slate-900">{{ $bi->category }}</td>
                                 <td class="px-4 py-3 text-slate-600">{{ $bi->item_name }}</td>
-                                <td class="px-4 py-3 font-medium">₹{{ number_format($bi->estimated_cost) }}</td>
-                                <td class="px-4 py-3 font-bold text-slate-900">₹{{ number_format($bi->actual_cost) }}</td>
+                                <td class="px-4 py-3 font-medium">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($bi->estimated_cost) }}</td>
+                                <td class="px-4 py-3 font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($bi->actual_cost) }}</td>
                                 <td class="px-4 py-3 text-right font-bold {{ $variance >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
-                                    {{ $variance >= 0 ? '+₹' : '-₹' }}{{ number_format(abs($variance)) }}
+                                    {{ ($variance >= 0 ? '+' : '-') . \App\Support\CountryProfile::currencySymbol() }}{{ number_format(abs($variance)) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -454,12 +454,12 @@
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-sm text-slate-900">{{ $tt->name }}</h4>
-                        <span class="text-sm font-black text-rose-600">₹{{ number_format($tt->price) }}</span>
+                        <span class="text-sm font-black text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($tt->price) }}</span>
                     </div>
                     <p class="text-xs text-slate-500">{{ $tt->benefits }}</p>
                     <div class="pt-2 flex items-center justify-between text-xs text-slate-600">
                         <span>Sold: <strong>{{ $tt->sold_count }}</strong> / {{ $tt->total_capacity }}</span>
-                        <span class="text-emerald-600 font-bold">Revenue: ₹{{ number_format($tt->sold_count * $tt->price) }}</span>
+                        <span class="text-emerald-600 font-bold">Revenue: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($tt->sold_count * $tt->price) }}</span>
                     </div>
                 </div>
             @empty
@@ -513,7 +513,7 @@
     <!-- TAB 8: BILLING & INVOICES -->
     <div x-show="currentTab === 'billing'" class="space-y-4">
         <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-slate-900">Invoices & GST Milestones</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Invoices & {{ \App\Support\CountryProfile::taxLabel() }} Milestones</h3>
             <a href="{{ route('invoices.create', ['event_id' => $event->id]) }}" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-plus mr-1"></i> Create Tax Invoice
             </a>
@@ -535,17 +535,17 @@
                     <div class="flex items-center space-x-6">
                         <div>
                             <span class="text-slate-400 block">Total Amount:</span>
-                            <span class="font-extrabold text-slate-900 text-sm">₹{{ number_format($inv->grand_total) }}</span>
+                            <span class="font-extrabold text-slate-900 text-sm">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($inv->grand_total) }}</span>
                         </div>
                         <div>
                             <span class="text-slate-400 block">Balance Due:</span>
-                            <span class="font-bold text-rose-600">₹{{ number_format($inv->balance_due) }}</span>
+                            <span class="font-bold text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($inv->balance_due) }}</span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <a href="{{ route('invoices.show', $inv) }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-semibold transition">
                                 View & Pay
                             </a>
-                            <a href="{{ route('invoices.print', $inv) }}" target="_blank" class="p-1.5 text-slate-400 hover:text-slate-700" title="Print GST Invoice">
+                            <a href="{{ route('invoices.print', $inv) }}" target="_blank" class="p-1.5 text-slate-400 hover:text-slate-700" title="Print {{ \App\Support\CountryProfile::taxLabel() }} Invoice">
                                 <i class="fa-solid fa-print"></i>
                             </a>
                         </div>
@@ -659,7 +659,7 @@
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Phone</label>
-                        <input type="text" name="phone" placeholder="+91 98..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
+                        <input type="text" name="phone" placeholder="{{ \App\Support\CountryProfile::phoneCode() }} ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">

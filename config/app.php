@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'thrumble.event'),
+    'name' => env('APP_NAME', 'Event Management Suite'),
 
     /*
     |--------------------------------------------------------------------------

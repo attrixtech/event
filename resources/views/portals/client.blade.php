@@ -55,9 +55,9 @@
                         <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs gap-3">
                             <div>
                                 <span class="text-slate-400">Total Contract:</span>
-                                <span class="font-extrabold text-slate-900 ml-1">₹{{ number_format($evt->contract_value) }}</span>
+                                <span class="font-extrabold text-slate-900 ml-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($evt->contract_value) }}</span>
                                 <span class="text-slate-300 mx-2">|</span>
-                                <span class="text-emerald-600 font-bold">₹{{ number_format($evt->amount_received) }} Paid</span>
+                                <span class="text-emerald-600 font-bold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($evt->amount_received) }} Paid</span>
                             </div>
                             <div class="flex items-center space-x-2">
                                 <a href="{{ route('events.show', $evt) }}" class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg transition">

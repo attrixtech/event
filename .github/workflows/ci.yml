@@ -1,4 +1,4 @@
-name: CI / thrumble.event Tests
+name: CI / Event Management Suite Tests
 
 on:
   push:

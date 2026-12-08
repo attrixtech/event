@@ -48,7 +48,7 @@
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Phone</label>
-                    <input type="text" name="phone" placeholder="+91 ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
+                    <input type="text" name="phone" placeholder="{{ \App\Support\CountryProfile::phoneCode() }} ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                 </div>
             </div>
 
@@ -68,7 +68,7 @@
                     <input type="date" name="event_date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Est. Budget (₹)</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Est. Budget ({{ \App\Support\CountryProfile::currencySymbol() }})</label>
                     <input type="number" step="0.01" name="estimated_budget" placeholder="1000000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                 </div>
             </div>

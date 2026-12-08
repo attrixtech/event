@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Event Quotations & Cost Estimates</h1>
-            <p class="text-xs text-slate-500 mt-1">Generate professional itemized quotations with GST calculations and client approval workflows.</p>
+            <p class="text-xs text-slate-500 mt-1">Generate professional itemized quotations with {{ \App\Support\CountryProfile::taxLabel() }} calculations and client approval workflows.</p>
         </div>
         <a href="{{ route('quotations.create') }}" class="inline-flex items-center space-x-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md transition self-start sm:self-auto">
             <i class="fa-solid fa-plus"></i>
@@ -38,7 +38,7 @@
                             <td class="px-4 py-3.5 font-semibold text-slate-900">{{ $q->client->name ?? 'N/A' }}</td>
                             <td class="px-4 py-3.5 text-slate-600">{{ $q->event->title ?? 'General Consultation' }}</td>
                             <td class="px-4 py-3.5 text-slate-500">{{ date('d M Y', strtotime($q->issue_date)) }}</td>
-                            <td class="px-4 py-3.5 font-extrabold text-slate-900">₹{{ number_format($q->grand_total) }}</td>
+                            <td class="px-4 py-3.5 font-extrabold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($q->grand_total) }}</td>
                             <td class="px-4 py-3.5">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $q->status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">
                                     {{ $q->status }}

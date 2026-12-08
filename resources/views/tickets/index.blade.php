@@ -176,7 +176,7 @@
                                 <div class="text-[10px] text-purple-600 font-bold uppercase">{{ $t->ticketType->name ?? 'Pass' }}</div>
                             </td>
                             <td class="px-4 py-3.5">
-                                <span class="font-bold text-slate-900">{{ $t->price_paid > 0 ? '₹' . number_format($t->price_paid) : 'Free' }}</span>
+                                <span class="font-bold text-slate-900">{{ $t->price_paid > 0 ? \App\Support\CountryProfile::currencySymbol() . number_format($t->price_paid) : 'Free' }}</span>
                                 <span class="text-[10px] text-emerald-600 block capitalize">({{ $t->payment_status }})</span>
                             </td>
                             <td class="px-4 py-3.5">
@@ -251,7 +251,7 @@
                     <select name="ticket_type_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                         @foreach ($ticketTypes as $tt)
                             <option value="{{ $tt->id }}">
-                                {{ $tt->event->title ?? '' }} &rarr; {{ $tt->name }} (₹{{ number_format($tt->price) }})
+                                {{ $tt->event->title ?? '' }} &rarr; {{ $tt->name }} ({{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($tt->price) }})
                             </option>
                         @endforeach
                     </select>
@@ -269,7 +269,7 @@
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Attendee Phone</label>
-                        <input type="text" name="holder_phone" placeholder="+91 ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
+                        <input type="text" name="holder_phone" placeholder="{{ \App\Support\CountryProfile::phoneCode() }} ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                 </div>
 
@@ -279,7 +279,7 @@
                         <input type="number" name="quantity" value="1" min="1" max="10" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Price Paid (₹)</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Price Paid ({{ \App\Support\CountryProfile::currencySymbol() }})</label>
                         <input type="number" step="0.01" name="price_paid" placeholder="Leave blank for tier rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                     <div>
@@ -330,7 +330,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Ticket Price (₹) *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Ticket Price ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="price" value="2500" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                     <div>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'thrumble.event') - Event Management ERP</title>
+    <title>@yield('title', config('branding.name')) - {{ config('branding.tagline') }}</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -49,8 +49,14 @@
                     <i class="fa-solid fa-crown text-base"></i>
                 </div>
                 <div x-show="sidebarOpen" class="transition-opacity duration-200">
-                    <span class="font-extrabold text-lg text-white tracking-tight">thrumble<span class="text-rose-500">.event</span></span>
-                    <span class="block text-[10px] text-slate-400 font-medium uppercase tracking-wider">Enterprise ERP</span>
+                    <span class="font-extrabold text-lg text-white tracking-tight">
+                        @if (config('branding.prefix') || config('branding.suffix'))
+                            {{ config('branding.prefix') }}<span class="text-rose-500">{{ config('branding.suffix') }}</span>
+                        @else
+                            {{ config('branding.name') }}
+                        @endif
+                    </span>
+                    <span class="block text-[10px] text-slate-400 font-medium uppercase tracking-wider">{{ config('branding.tagline') }}</span>
                 </div>
             </a>
             <button @click="sidebarOpen = !sidebarOpen" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
@@ -115,7 +121,7 @@
             <div x-show="sidebarOpen" class="px-3 pt-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Finance & Billing</div>
             <a href="{{ route('invoices.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('invoices.*') ? 'bg-rose-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }} transition">
                 <i class="fa-solid fa-file-invoice-dollar w-6 text-center text-base"></i>
-                <span x-show="sidebarOpen" class="ml-3">Invoices & GST</span>
+                <span x-show="sidebarOpen" class="ml-3">Invoices & {{ \App\Support\CountryProfile::taxLabel() }}</span>
             </a>
             <a href="{{ route('expenses.index') }}" class="flex items-center px-3 py-2.5 rounded-lg {{ request()->routeIs('expenses.*') ? 'bg-rose-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }} transition">
                 <i class="fa-solid fa-receipt w-6 text-center text-base"></i>
@@ -168,9 +174,9 @@
                 </button>
                 <div class="hidden sm:flex items-center space-x-2 text-xs bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
                     <i class="fa-solid fa-location-dot text-rose-600"></i>
-                    <span class="font-medium text-slate-700">Mumbai Corporate HQ</span>
+                    <span class="font-medium text-slate-700">{{ auth()->user()->branch->name ?? (\App\Support\CountryProfile::city() . ' HQ') }}</span>
                     <span class="text-slate-300">|</span>
-                    <span class="text-slate-500">INR (₹)</span>
+                    <span class="text-slate-500">{{ \App\Support\CountryProfile::currencyCode() }} ({{ \App\Support\CountryProfile::currencySymbol() }})</span>
                 </div>
             </div>
 
@@ -187,23 +193,23 @@
                         <div class="px-3 py-1 text-[11px] font-bold uppercase text-slate-400">Switch User Session</div>
                         <a href="{{ route('demo.login', 1) }}" class="flex items-center px-3 py-2 text-xs hover:bg-slate-50 text-slate-700">
                             <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
-                            <div class="flex-1 font-medium">Vikramaditya S. <span class="text-slate-400 text-[10px]">(Super Admin)</span></div>
+                            <div class="flex-1 font-medium">{{ \App\Support\CountryProfile::samplePerson(0) }} <span class="text-slate-400 text-[10px]">(Super Admin)</span></div>
                         </a>
                         <a href="{{ route('demo.login', 2) }}" class="flex items-center px-3 py-2 text-xs hover:bg-slate-50 text-slate-700">
                             <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
-                            <div class="flex-1 font-medium">Priya Sharma <span class="text-slate-400 text-[10px]">(Event Manager)</span></div>
+                            <div class="flex-1 font-medium">{{ \App\Support\CountryProfile::samplePerson(1) }} <span class="text-slate-400 text-[10px]">(Event Manager)</span></div>
                         </a>
                         <a href="{{ route('demo.login', 3) }}" class="flex items-center px-3 py-2 text-xs hover:bg-slate-50 text-slate-700">
                             <span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span>
-                            <div class="flex-1 font-medium">Rajesh Verma <span class="text-slate-400 text-[10px]">(Sales Exec)</span></div>
+                            <div class="flex-1 font-medium">{{ \App\Support\CountryProfile::samplePerson(2) }} <span class="text-slate-400 text-[10px]">(Sales Exec)</span></div>
                         </a>
                         <a href="{{ route('demo.login', 4) }}" class="flex items-center px-3 py-2 text-xs hover:bg-slate-50 text-slate-700">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>
-                            <div class="flex-1 font-medium">Anita Desai <span class="text-slate-400 text-[10px]">(Accountant)</span></div>
+                            <div class="flex-1 font-medium">{{ \App\Support\CountryProfile::samplePerson(3) }} <span class="text-slate-400 text-[10px]">(Accountant)</span></div>
                         </a>
                         <a href="{{ route('demo.login', 5) }}" class="flex items-center px-3 py-2 text-xs hover:bg-slate-50 text-slate-700">
                             <span class="w-2 h-2 rounded-full bg-purple-500 mr-2"></span>
-                            <div class="flex-1 font-medium">Rahul Oberoi <span class="text-slate-400 text-[10px]">(Client Portal)</span></div>
+                            <div class="flex-1 font-medium">{{ \App\Support\CountryProfile::samplePerson(4) }} <span class="text-slate-400 text-[10px]">(Client Portal)</span></div>
                         </a>
                     </div>
                 </div>
@@ -252,12 +258,28 @@
                 @yield('content')
             </div>
             <footer class="mt-8 pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span>&copy; {{ date('Y') }} thrumble.event. All rights reserved.</span>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span>Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-rose-600 transition">Attrix Technologies</a></span>
-                    <span class="text-slate-300">&bull;</span>
-                    <span>Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-rose-600 transition">Infusionn Pvt. Ltd.</a></span>
-                </div>
+                <span>{{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name') . '.') }}</span>
+                @if (config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        @if (config('branding.footer.credit_text'))
+                            @if (config('branding.footer.credit_url'))
+                                <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-rose-600 transition">{{ config('branding.footer.credit_text') }}</a>
+                            @else
+                                <span class="font-semibold text-slate-600">{{ config('branding.footer.credit_text') }}</span>
+                            @endif
+                        @endif
+                        @if (config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text'))
+                            <span class="text-slate-300">&bull;</span>
+                        @endif
+                        @if (config('branding.footer.secondary_credit_text'))
+                            @if (config('branding.footer.secondary_credit_url'))
+                                <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-rose-600 transition">{{ config('branding.footer.secondary_credit_text') }}</a>
+                            @else
+                                <span class="font-semibold text-slate-600">{{ config('branding.footer.secondary_credit_text') }}</span>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             </footer>
         </main>
     </div>
@@ -267,7 +289,13 @@
         <div class="w-64 bg-slate-900 text-white h-full p-4 flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-                    <span class="font-extrabold text-lg text-white">thrumble<span class="text-rose-500">.event</span></span>
+                    <span class="font-extrabold text-lg text-white">
+                        @if (config('branding.prefix') || config('branding.suffix'))
+                            {{ config('branding.prefix') }}<span class="text-rose-500">{{ config('branding.suffix') }}</span>
+                        @else
+                            {{ config('branding.name') }}
+                        @endif
+                    </span>
                     <button @click="mobileMenuOpen = false" class="text-slate-400 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 <div class="py-4 space-y-2 text-sm">

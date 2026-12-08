@@ -22,10 +22,12 @@
 
         <div class="flex justify-between items-start border-b border-slate-200 pb-6 mb-6">
             <div>
-                <h1 class="text-2xl font-black text-slate-900">thrumble.event</h1>
-                <p class="text-xs text-slate-500 mt-1">Floor 12, Crescenzo Tower, Bandra Kurla Complex, Mumbai 400051</p>
-                <p class="text-xs text-slate-500">Phone: +91 98200 12345 | Email: contact@thrumble.event</p>
-                <p class="text-xs font-semibold text-slate-600 mt-1">GSTIN: 27AAACG1234F1Z5</p>
+                <h1 class="text-2xl font-black text-slate-900">{{ config('branding.name') }}</h1>
+                <p class="text-xs text-slate-500 mt-1">{{ \App\Support\CountryProfile::fullAddress() }}</p>
+                <p class="text-xs text-slate-500">Phone: {{ \App\Support\CountryProfile::phone() }} | Email: {{ \App\Support\CountryProfile::brandEmail() }}</p>
+                @if (\App\Support\CountryProfile::taxId())
+                    <p class="text-xs font-semibold text-slate-600 mt-1">{{ \App\Support\CountryProfile::taxIdLabel() }}: {{ \App\Support\CountryProfile::taxId() }}</p>
+                @endif
             </div>
             <div class="text-right">
                 <span class="text-xl font-bold text-rose-600 font-mono">{{ $quotation->quotation_number }}</span>
@@ -56,8 +58,8 @@
                 <tr>
                     <th class="py-2 px-3">Item</th>
                     <th class="py-2 px-3 text-center">Qty</th>
-                    <th class="py-2 px-3 text-right">Rate (₹)</th>
-                    <th class="py-2 px-3 text-right">Amount (₹)</th>
+                    <th class="py-2 px-3 text-right">Rate ({{ \App\Support\CountryProfile::currencySymbol() }})</th>
+                    <th class="py-2 px-3 text-right">Amount ({{ \App\Support\CountryProfile::currencySymbol() }})</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -76,15 +78,15 @@
             <div class="w-64 space-y-1.5">
                 <div class="flex justify-between text-slate-600">
                     <span>Taxable Subtotal:</span>
-                    <span class="font-bold">₹{{ number_format($quotation->subtotal, 2) }}</span>
+                    <span class="font-bold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($quotation->subtotal, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-slate-600">
-                    <span>GST ({{ $quotation->tax_rate }}%):</span>
-                    <span class="font-bold">₹{{ number_format($quotation->tax_amount, 2) }}</span>
+                    <span>{{ \App\Support\CountryProfile::taxLabel() }} ({{ $quotation->tax_rate }}%):</span>
+                    <span class="font-bold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($quotation->tax_amount, 2) }}</span>
                 </div>
                 <div class="pt-2 border-t border-slate-300 flex justify-between font-black text-sm text-slate-900">
                     <span>Total Amount:</span>
-                    <span class="text-rose-600">₹{{ number_format($quotation->grand_total, 2) }}</span>
+                    <span class="text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($quotation->grand_total, 2) }}</span>
                 </div>
             </div>
         </div>
@@ -96,9 +98,15 @@
         @endif
 
         <div class="pt-8 border-t border-slate-200 grid grid-cols-2 text-xs text-slate-500">
-            <div>Authorized Signatory<br>thrumble.event</div>
+            <div>Authorized Signatory<br>{{ config('branding.name') }}</div>
             <div class="text-right">Client Acceptance & Signature<br>Date: _______________</div>
         </div>
+
+        @if (config('branding.powered_by'))
+            <div class="mt-4 pt-3 border-t border-slate-100 text-center text-[10px] text-slate-400">
+                {{ config('branding.powered_by') }}
+            </div>
+        @endif
     </div>
 
 </body>

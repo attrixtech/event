@@ -23,9 +23,11 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-8 text-xs space-y-6">
         <div class="flex justify-between items-start border-b border-slate-100 pb-6">
             <div>
-                <span class="font-extrabold text-xl text-slate-900">thrumble.event</span>
-                <p class="text-slate-500 mt-1">Bandra Kurla Complex, Mumbai 400051</p>
-                <p class="text-slate-400">GSTIN: 27AAACG1234F1Z5</p>
+                <span class="font-extrabold text-xl text-slate-900">{{ config('branding.name') }}</span>
+                <p class="text-slate-500 mt-1">{{ \App\Support\CountryProfile::fullAddress() }}</p>
+                @if (\App\Support\CountryProfile::taxId())
+                    <p class="text-slate-400">{{ \App\Support\CountryProfile::taxIdLabel() }}: {{ \App\Support\CountryProfile::taxId() }}</p>
+                @endif
             </div>
             <div class="text-right">
                 <span class="font-mono font-bold text-rose-600 text-sm block">{{ $quotation->quotation_number }}</span>
@@ -65,8 +67,8 @@
                     <tr>
                         <td class="py-3 px-3 font-semibold text-slate-800">{{ $item->item_name }}</td>
                         <td class="py-3 px-3 text-center font-medium">{{ $item->quantity }}</td>
-                        <td class="py-3 px-3 text-right">₹{{ number_format($item->unit_price, 2) }}</td>
-                        <td class="py-3 px-3 text-right font-bold text-slate-900">₹{{ number_format($item->total_price, 2) }}</td>
+                        <td class="py-3 px-3 text-right">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($item->unit_price, 2) }}</td>
+                        <td class="py-3 px-3 text-right font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($item->total_price, 2) }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -77,15 +79,15 @@
             <div class="w-64 space-y-1.5 text-xs">
                 <div class="flex justify-between text-slate-500">
                     <span>Taxable Subtotal:</span>
-                    <span class="font-bold text-slate-800">₹{{ number_format($quotation->subtotal, 2) }}</span>
+                    <span class="font-bold text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($quotation->subtotal, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-slate-500">
-                    <span>GST ({{ $quotation->tax_rate }}%):</span>
-                    <span class="font-bold text-slate-800">₹{{ number_format($quotation->tax_amount, 2) }}</span>
+                    <span>{{ \App\Support\CountryProfile::taxLabel() }} ({{ $quotation->tax_rate }}%):</span>
+                    <span class="font-bold text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($quotation->tax_amount, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
                     <span>Grand Total:</span>
-                    <span class="text-rose-600">₹{{ number_format($quotation->grand_total, 2) }}</span>
+                    <span class="text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($quotation->grand_total, 2) }}</span>
                 </div>
             </div>
         </div>

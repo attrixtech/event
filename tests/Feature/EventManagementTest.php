@@ -34,7 +34,7 @@ class EventManagementTest extends TestCase
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
-        $response->assertSee('thrumble.event');
+        $response->assertSee(config('branding.name'));
     }
 
     public function test_dashboard_requires_authentication(): void
@@ -85,9 +85,9 @@ class EventManagementTest extends TestCase
         $lead = Lead::create([
             'company_id' => $admin->company_id ?? 1,
             'title' => 'Test Inbound Event Lead',
-            'contact_name' => 'Kunal Kapoor',
-            'email' => 'kunal@kapoor.test',
-            'phone' => '+91 99887 76655',
+            'contact_name' => \App\Support\CountryProfile::samplePerson(0),
+            'email' => \App\Support\CountryProfile::demoEmail('lead'),
+            'phone' => \App\Support\CountryProfile::samplePhone(0),
             'source' => 'website',
             'status' => 'qualified',
             'estimated_budget' => 500000,

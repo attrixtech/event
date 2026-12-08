@@ -28,7 +28,7 @@
                         <p class="text-xs text-slate-500">{{ $evt->start_date->format('M d, Y') }} &bull; {{ $evt->venue->name ?? 'Venue TBD' }}</p>
                     </div>
                     <div class="text-right">
-                        <span class="font-black text-sm text-slate-900 block">₹{{ number_format($evt->contract_value) }}</span>
+                        <span class="font-black text-sm text-slate-900 block">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($evt->contract_value) }}</span>
                         <a href="{{ route('events.show', $evt) }}" class="text-xs font-semibold text-rose-600 hover:text-rose-700">Open Production &rarr;</a>
                     </div>
                 </div>

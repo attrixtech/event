@@ -48,10 +48,10 @@
             <div>
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Confirmed Pipeline</span>
                 <div class="flex items-baseline space-x-1 mt-1">
-                    <span class="text-2xl font-black text-slate-800">₹{{ number_format($totalRevenue / 100000, 2) }}L</span>
+                    <span class="text-2xl font-black text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalRevenue) }}</span>
                 </div>
                 <div class="mt-2 flex items-center text-[11px] text-slate-500">
-                    <span class="font-medium text-emerald-600">₹{{ number_format($receivedRevenue / 100000, 2) }}L Received</span>
+                    <span class="font-medium text-emerald-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($receivedRevenue) }} Received</span>
                 </div>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
@@ -64,11 +64,11 @@
             <div>
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Vendor Expenses</span>
                 <div class="flex items-baseline space-x-1 mt-1">
-                    <span class="text-2xl font-black text-slate-800">₹{{ number_format($totalExpenses / 100000, 2) }}L</span>
+                    <span class="text-2xl font-black text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalExpenses) }}</span>
                 </div>
                 <div class="mt-2 flex items-center text-[11px] text-amber-600 font-medium">
                     <i class="fa-solid fa-file-invoice mr-1"></i>
-                    <span>₹{{ number_format($outstandingInvoices / 100000, 2) }}L Due from Clients</span>
+                    <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($outstandingInvoices) }} Due from Clients</span>
                 </div>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
@@ -136,8 +136,8 @@
                                     <div class="text-[11px] text-slate-400 truncate max-w-[150px]">{{ $evt->venue->name ?? 'Venue Pending' }}</div>
                                 </td>
                                 <td class="px-4 py-3.5">
-                                    <div class="font-bold text-slate-900">₹{{ number_format($evt->contract_value) }}</div>
-                                    <div class="text-[10px] text-emerald-600">₹{{ number_format($evt->amount_received) }} paid</div>
+                                    <div class="font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($evt->contract_value) }}</div>
+                                    <div class="text-[10px] text-emerald-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($evt->amount_received) }} paid</div>
                                 </td>
                                 <td class="px-4 py-3.5">
                                     @php

@@ -7,7 +7,7 @@
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Tax Invoices & GST Billing</h1>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Tax Invoices & {{ \App\Support\CountryProfile::taxLabel() }} Billing</h1>
             <p class="text-xs text-slate-500 mt-1">Milestone billing, payment receipts, balance tracking, and tax invoices.</p>
         </div>
         <a href="{{ route('invoices.create') }}" class="inline-flex items-center space-x-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md transition self-start sm:self-auto">
@@ -39,8 +39,8 @@
                             <td class="px-4 py-3.5 font-semibold text-slate-900">{{ $inv->client->name ?? 'N/A' }}</td>
                             <td class="px-4 py-3.5 text-slate-600 truncate max-w-xs">{{ $inv->event->title ?? '-' }}</td>
                             <td class="px-4 py-3.5 text-slate-500">{{ date('d M Y', strtotime($inv->due_date)) }}</td>
-                            <td class="px-4 py-3.5 font-bold text-slate-900">₹{{ number_format($inv->grand_total) }}</td>
-                            <td class="px-4 py-3.5 font-bold text-rose-600">₹{{ number_format($inv->balance_due) }}</td>
+                            <td class="px-4 py-3.5 font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($inv->grand_total) }}</td>
+                            <td class="px-4 py-3.5 font-bold text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($inv->balance_due) }}</td>
                             <td class="px-4 py-3.5">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $inv->status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                     {{ $inv->status }}

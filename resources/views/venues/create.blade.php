@@ -39,7 +39,7 @@
                     <input type="number" name="capacity" value="500" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Rental / Day (₹) *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Rental / Day ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                     <input type="number" step="0.01" name="rental_cost_per_day" value="250000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                 </div>
             </div>

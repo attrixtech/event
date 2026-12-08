@@ -42,7 +42,7 @@
                                 <div class="text-[10px] text-slate-400">{{ $exp->category->name ?? '' }}</div>
                             </td>
                             <td class="px-4 py-3.5 text-slate-500">{{ date('d M Y', strtotime($exp->incurred_date)) }}</td>
-                            <td class="px-4 py-3.5 font-bold text-slate-900">₹{{ number_format($exp->amount, 2) }}</td>
+                            <td class="px-4 py-3.5 font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($exp->amount, 2) }}</td>
                             <td class="px-4 py-3.5 text-right">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
                                     {{ $exp->status }}
@@ -99,7 +99,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Amount (₹) *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Amount ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="amount" required placeholder="50000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-rose-500">
                     </div>
                     <div>

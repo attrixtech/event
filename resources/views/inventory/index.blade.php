@@ -44,7 +44,7 @@
                     </div>
 
                     <p class="text-xs text-slate-500">
-                        Rental Rate: <strong>₹{{ number_format($item->rental_rate) }} / {{ $item->unit }}</strong>
+                        Rental Rate: <strong>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($item->rental_rate) }} / {{ $item->unit }}</strong>
                     </p>
                 </div>
 
@@ -94,7 +94,7 @@
                         <input type="number" name="total_quantity" value="10" min="1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Rental Rate (₹) *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Rental Rate ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="rental_rate" value="1500" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
                     </div>
                 </div>

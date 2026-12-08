@@ -39,10 +39,10 @@
                         <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
                             <div>
                                 <span class="text-slate-400">Total Purchase Order:</span>
-                                <span class="font-black text-slate-900 text-sm ml-1">₹{{ number_format($va->contract_amount) }}</span>
+                                <span class="font-black text-slate-900 text-sm ml-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($va->contract_amount) }}</span>
                             </div>
                             <div>
-                                <span class="text-emerald-600 font-bold">₹{{ number_format($va->paid_amount) }} Advance Received</span>
+                                <span class="text-emerald-600 font-bold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($va->paid_amount) }} Advance Received</span>
                             </div>
                         </div>
                     </div>
